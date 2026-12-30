@@ -1,21 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
 import { BlueprintFrame } from "@/components/ui/BlueprintFrame";
-
-const bioLines = [
-  "Hi :) I'm Sean, a Software Engineer passionate about building scalable and user-focused applications.",
-  "I specialize in developing enterprise web systems, ERP platforms, and full-stack applications using modern technologies such as Next.js, NestJS, Node.js, PostgreSQL, and MongoDB.",
-  "I enjoy transforming complex ideas into efficient and reliable software solutions while continuously improving my technical skills through real-world development experience.",
-  "I'm currently open to new opportunities where I can contribute, grow, and create meaningful impact through technology.",
-];
-
-const highlights = [
-  { label: "Focus", value: "Full-Stack Development" },
-  { label: "Stack", value: "Next.js · NestJS · Express · PostgreSQL · MongoDB" },
-  { label: "Status", value: "Open to work" },
-];
+import { bioLines, highlights, profile } from "@/data/profile";
+import { ResumePreview } from "@/components/resume/ResumePreview";
 
 export const AboutSection = () => {
+  const [resumeOpen, setResumeOpen] = useState(false);
   const sectionRef = useRef(null);
   const headlineRef = useRef(null);
   const textRef = useRef(null);
@@ -90,7 +80,7 @@ export const AboutSection = () => {
           {/* Section header bar */}
           <div className="about-section__header mb-16 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between md:mb-20">
             <p className="text-label text-muted-foreground">02 — About</p>
-            <p className="text-label text-muted-foreground/70">Manila, Philippines</p>
+            <p className="text-label text-muted-foreground/70">{profile.location}</p>
           </div>
 
           <div className="grid items-start gap-14 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-20 xl:gap-24">
@@ -147,14 +137,14 @@ export const AboutSection = () => {
               </div>
 
               <div className="mt-14 flex flex-wrap items-center justify-center gap-5 md:mt-16 lg:justify-start">
-                {import.meta.env.VITE_RESUME_URL && (<a
-                  href={import.meta.env.VITE_RESUME_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="button"
+                  onClick={() => setResumeOpen(true)}
+                  aria-haspopup="dialog"
                   className="cinematic-button-primary"
                 >
                   View Resume
-                </a>)}
+                </button>
                 <a href="#contact" className="cinematic-button-secondary">
                   Get In Touch
                 </a>
@@ -163,6 +153,7 @@ export const AboutSection = () => {
           </div>
         </div>
       </div>
+      {resumeOpen && <ResumePreview onClose={() => setResumeOpen(false)} />}
     </section>
   );
 };

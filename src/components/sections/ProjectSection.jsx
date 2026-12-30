@@ -108,6 +108,7 @@ export const ProjectSection = () => {
                 return (
                   <article
                     key={project.id}
+                    id={`project-${project.id}`}
                     ref={(el) => {
                       cardsRef.current[index] = el;
                     }}

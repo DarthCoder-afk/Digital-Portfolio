@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { Github, Linkedin, Facebook, Menu, X } from "lucide-react";
+import { Github, Linkedin, Menu, X } from "lucide-react";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
 import { handleSectionLinkClick } from "@/lib/scrollToSection";
 
@@ -16,7 +16,6 @@ const navItems = [
 const socialLinks = [
   { href: "https://github.com/DarthCoder-afk", icon: Github, label: "GitHub" },
   { href: "https://www.linkedin.com/in/seanmichaelarriolaborje", icon: Linkedin, label: "LinkedIn" },
-  { href: "https://www.facebook.com/seanmichael.borje.7/", icon: Facebook, label: "Facebook" },
 ];
 
 export const NavBar = () => {

@@ -38,6 +38,10 @@
 
 @layer base {
   :root {
+    --scrollbar-thumb: #737373;
+    --scrollbar-track: #0a0a0a;
+    --scrollbar-hover: #a3a3a3;
+    --scrollbar-active: #d4d4d4;
     --background: 0 0% 4%;
     --foreground: 0 0% 100%;
     --secondary: 0 0% 7%;
@@ -73,6 +77,20 @@
     background: hsl(var(--accent) / 0.35);
     color: hsl(var(--foreground));
   }
+}
+
+/* Shared baseline for document and owned overflow regions. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+*::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 8px; }
+*::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-hover); }
+*::-webkit-scrollbar-thumb:active { background: var(--scrollbar-active); }
+@media (forced-colors: active) {
+  * { scrollbar-color: auto; }
 }
 
 @utility container {
@@ -1609,4 +1627,3 @@ textarea.contact-field__input {
     transform: none !important;
   }
 }
- 

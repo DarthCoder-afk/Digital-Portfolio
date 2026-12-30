@@ -13,7 +13,7 @@ function ExperienceCard({ exp }) {
           </h3>
           <p className="mt-2 text-base text-foreground/80">
             {exp.company}
-            <span className="text-muted-foreground"> · {exp.type}</span>
+            {exp.type && <span className="text-muted-foreground"> · {exp.type}</span>}
           </p>
           {exp.location && (
             <p className="mt-2 text-sm text-muted-foreground lg:hidden">{exp.location}</p>

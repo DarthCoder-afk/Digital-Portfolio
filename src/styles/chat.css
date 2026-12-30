@@ -1,0 +1,653 @@
+/* Runtime colors and type inherit the established portfolio theme. */
+.portfolio-chat {
+  --chat-line: hsl(var(--foreground) / 0.16);
+  --chat-quiet: hsl(var(--foreground) / 0.65);
+  position: fixed;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 100;
+  color: hsl(var(--foreground));
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+}
+
+.portfolio-chat button,
+.portfolio-chat a {
+  cursor: pointer;
+}
+.portfolio-chat button {
+  transition:
+    background 160ms,
+    color 160ms,
+    border-color 160ms;
+}
+.portfolio-chat button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+.portfolio-chat :is(button, a, textarea):focus-visible {
+  outline: 2px solid hsl(var(--foreground));
+  outline-offset: 3px;
+}
+.portfolio-chat button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.portfolio-chat__launcher {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 80px;
+  width: 274px;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0;
+  margin-left: auto;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+.portfolio-chat__launcher-bubble {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-width: 0;
+  min-height: 62px;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid hsl(var(--foreground) / 0.3);
+  border-radius: 10px 10px 10px 2px;
+  background: hsl(var(--background));
+  box-shadow: 0 5px 25px hsl(var(--background) / 0.3);
+  text-align: left;
+  line-height: 1.35;
+  transition:
+    background 160ms,
+    border-color 160ms;
+}
+.portfolio-chat__launcher-bubble::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-left: 1px solid;
+  border-bottom: 1px solid;
+  border-color: inherit;
+  background: inherit;
+  transform: translateY(-50%) rotate(45deg);
+}
+.portfolio-chat__launcher:is(:hover, :focus-visible)
+  .portfolio-chat__launcher-bubble {
+  background: hsl(var(--muted));
+  border-color: hsl(var(--foreground) / 0.5);
+  color: hsl(var(--foreground));
+}
+.portfolio-chat__launcher-mark {
+  margin-left: auto;
+  font-size: 1.2rem;
+}
+
+/* The first loop settles within five seconds. Hover/focus deliberately replays it. */
+.sean-avatar {
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  width: 80px;
+  height: 80px;
+  pointer-events: none;
+}
+.sean-avatar--launcher {
+  align-self: flex-end;
+}
+.sean-avatar__halo {
+  position: absolute;
+  inset: 10%;
+  border: 1px solid var(--chat-line);
+  border-radius: 2px;
+  background: hsl(var(--foreground) / 0.035);
+}
+.sean-avatar__halo::before,
+.sean-avatar__halo::after {
+  content: "";
+  position: absolute;
+  background: hsl(var(--foreground) / 0.32);
+}
+.sean-avatar__halo::before {
+  width: 9px;
+  height: 1px;
+  top: 50%;
+  left: -5px;
+}
+.sean-avatar__halo::after {
+  width: 1px;
+  height: 9px;
+  top: -5px;
+  left: 50%;
+}
+.sean-avatar__float {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: sean-avatar-idle 4.8s step-end 1;
+}
+.sean-avatar__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.sean-avatar__image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 200%;
+  max-width: none;
+  object-fit: fill;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  user-select: none;
+  animation: sean-avatar-blink 4.8s step-end 1;
+}
+.sean-avatar__fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--chat-line);
+  border-radius: 2px;
+  background: hsl(var(--muted));
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+.portfolio-chat__launcher:is(:hover, :focus-visible) .sean-avatar__float {
+  animation: sean-avatar-engaged 3.2s step-end infinite;
+}
+.portfolio-chat__launcher:is(:hover, :focus-visible) .sean-avatar__image {
+  animation: sean-avatar-blink-engaged 3.2s step-end infinite;
+}
+.sean-avatar--header {
+  width: 40px;
+  height: 40px;
+}
+.sean-avatar--header .sean-avatar__float {
+  animation: none;
+}
+.sean-avatar--header .sean-avatar__halo {
+  inset: 0;
+}
+.portfolio-chat .sean-avatar--speaking .sean-avatar__image {
+  animation: sean-avatar-speak 360ms step-end infinite;
+}
+.portfolio-chat .sean-avatar--speaking .sean-avatar__float {
+  animation: sean-avatar-talk-bob 720ms step-end infinite;
+}
+@keyframes sean-avatar-speak {
+  0%,
+  100% {
+    transform: translate(0, -50%);
+  }
+  45% {
+    transform: translate(-50%, -50%);
+  }
+}
+@keyframes sean-avatar-talk-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+.portfolio-chat__identity {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.65rem;
+}
+.portfolio-chat__identity > div {
+  min-width: 0;
+}
+@keyframes sean-avatar-idle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  25%,
+  75% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes sean-avatar-engaged {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  25%,
+  75% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes sean-avatar-blink {
+  0%,
+  33%,
+  37%,
+  76%,
+  80%,
+  100% {
+    transform: translateX(0);
+  }
+  34%,
+  36%,
+  77%,
+  79% {
+    transform: translateX(-50%);
+  }
+}
+@keyframes sean-avatar-blink-engaged {
+  0%,
+  67%,
+  73%,
+  100% {
+    transform: translateX(0);
+  }
+  68%,
+  72% {
+    transform: translateX(-50%);
+  }
+}
+
+.portfolio-chat__load-error {
+  max-width: min(320px, calc(100vw - 2.5rem));
+  padding: 1rem;
+  border: 1px solid var(--chat-line);
+  border-radius: 10px;
+  background: hsl(var(--background));
+  line-height: 1.7;
+}
+.portfolio-chat__load-error button {
+  min-height: 44px;
+  text-decoration: underline;
+}
+.portfolio-chat__load-error button:hover {
+  color: var(--chat-quiet);
+}
+
+.portfolio-chat__panel {
+  position: absolute;
+  right: 0;
+  bottom: 96px;
+  display: flex;
+  flex-direction: column;
+  width: min(420px, calc(100vw - 2.5rem));
+  height: min(660px, calc(100dvh - 206px));
+  overflow: hidden;
+  border: 1px solid var(--chat-line);
+  border-radius: 14px;
+  background: hsl(var(--background));
+  box-shadow: 0 18px 70px hsl(var(--background) / 0.55);
+  transform-origin: bottom right;
+}
+.portfolio-chat__header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 1.1rem 1.25rem 0.85rem;
+}
+.portfolio-chat__eyebrow {
+  color: var(--chat-quiet);
+  font-family: ui-monospace, monospace;
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+.portfolio-chat__header h2 {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  margin-top: 0.25rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.35rem;
+  letter-spacing: -0.04em;
+}
+.portfolio-chat__header h2 span {
+  color: var(--chat-quiet);
+  font-weight: 400;
+}
+.portfolio-chat__actions {
+  display: flex;
+}
+.portfolio-chat__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid transparent;
+  border-radius: 50%;
+}
+.portfolio-chat__icon:hover:not(:disabled) {
+  background: hsl(var(--muted));
+  border-color: var(--chat-line);
+}
+.portfolio-chat__description {
+  flex-shrink: 0;
+  padding: 0 1.25rem 1rem;
+  border-bottom: 1px solid var(--chat-line);
+  color: var(--chat-quiet);
+  font-size: 0.6875rem;
+  line-height: 1.6;
+}
+.portfolio-chat__conversation {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-anchor: none;
+  scrollbar-gutter: stable;
+  padding: 1.5rem 1.25rem;
+}
+.portfolio-chat__welcome h3 {
+  margin: 0.75rem 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+  font-weight: 500;
+}
+.portfolio-chat__welcome > p {
+  max-width: 33ch;
+  color: var(--chat-quiet);
+  line-height: 1.7;
+  font-size: 0.75rem;
+}
+.portfolio-chat__suggestions {
+  display: grid;
+  margin-top: 1.4rem;
+  gap: 0.5rem;
+}
+.portfolio-chat__suggestions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  border: 1px solid var(--chat-line);
+  border-radius: 6px;
+  padding: 0.8rem;
+  min-height: 44px;
+  text-align: left;
+  font-size: 0.73rem;
+  line-height: 1.5;
+}
+.portfolio-chat__suggestions button svg {
+  flex-shrink: 0;
+}
+.portfolio-chat__suggestions button:hover:not(:disabled) {
+  background: hsl(var(--muted));
+  border-color: hsl(var(--foreground) / 0.5);
+}
+.portfolio-chat__messages {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  list-style: none;
+  margin-top: 1.5rem;
+}
+.portfolio-chat__messages:empty {
+  margin: 0;
+}
+.portfolio-chat__message {
+  min-width: 0;
+}
+.portfolio-chat__speaker {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: ui-monospace, monospace;
+  text-transform: uppercase;
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  color: var(--chat-quiet);
+}
+.portfolio-chat__text {
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.portfolio-chat__question {
+  white-space: pre-wrap;
+}
+.portfolio-chat__word {
+  animation: portfolio-answer-word 180ms ease-out both;
+}
+@keyframes portfolio-answer-word {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.portfolio-chat__show-answer {
+  min-height: 44px;
+  margin-top: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  color: var(--chat-quiet);
+  font-size: 0.6875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.portfolio-chat__show-answer:hover {
+  color: hsl(var(--foreground));
+  background: hsl(var(--muted));
+}
+.portfolio-chat__text p + p {
+  margin-top: 0.75rem;
+}
+.portfolio-chat__text :is(ul, ol) {
+  margin: 0.75rem 0;
+  padding-left: 1.25rem;
+}
+.portfolio-chat__text ul {
+  list-style: disc;
+}
+.portfolio-chat__text ol {
+  list-style: decimal;
+}
+.portfolio-chat__text a,
+.portfolio-chat__error a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.portfolio-chat__text a:hover,
+.portfolio-chat__error a:hover {
+  color: var(--chat-quiet);
+}
+.portfolio-chat__message--user {
+  align-self: flex-end;
+  max-width: 90%;
+  border: 1px solid var(--chat-line);
+  border-radius: 10px 10px 2px 10px;
+  padding: 0.8rem 1rem;
+  background: hsl(var(--muted));
+}
+.portfolio-chat__notice {
+  margin-top: 1rem;
+  color: var(--chat-quiet);
+  font-size: 0.6875rem;
+  line-height: 1.7;
+}
+.portfolio-chat__error {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  border-left: 2px solid hsl(var(--foreground));
+  background: hsl(var(--muted));
+  font-size: 0.75rem;
+  line-height: 1.7;
+}
+.portfolio-chat__error button {
+  min-height: 44px;
+  margin-right: 1rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.portfolio-chat__error button:hover:not(:disabled) {
+  color: var(--chat-quiet);
+}
+.portfolio-chat__latest {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.6875rem;
+  text-decoration: underline;
+}
+.portfolio-chat__latest:hover {
+  background: hsl(var(--muted));
+}
+.portfolio-chat__form {
+  flex-shrink: 0;
+  padding: 1rem 1.1rem;
+  border-top: 1px solid var(--chat-line);
+  background: hsl(var(--card));
+}
+.portfolio-chat__form > .portfolio-chat__error {
+  margin: 0 0 0.75rem;
+}
+.portfolio-chat__composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+.portfolio-chat__composer textarea {
+  width: 100%;
+  min-height: 48px;
+  max-height: 120px;
+  resize: none;
+  border: 1px solid var(--chat-line);
+  border-radius: 7px;
+  padding: 0.7rem;
+  color: hsl(var(--foreground));
+  background: hsl(var(--background));
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.portfolio-chat__composer textarea::placeholder {
+  color: var(--chat-quiet);
+}
+.portfolio-chat__send {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 7px;
+  color: hsl(var(--background));
+  background: hsl(var(--foreground));
+}
+.portfolio-chat__send:hover:not(:disabled) {
+  background: hsl(var(--accent));
+}
+.portfolio-chat__help {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--chat-quiet);
+  font-size: 0.5625rem;
+  line-height: 1.6;
+  margin-top: 0.5rem;
+}
+.portfolio-chat__privacy {
+  color: var(--chat-quiet);
+  font-size: 0.625rem;
+  line-height: 1.6;
+  margin-top: 0.65rem;
+}
+@media (width < 480px) {
+  .portfolio-chat {
+    right: max(0.75rem, env(safe-area-inset-right));
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+  .portfolio-chat__panel {
+    width: calc(100vw - 1.5rem);
+    bottom: 94px;
+    height: min(660px, calc(100dvh - 188px - env(safe-area-inset-bottom)));
+  }
+  .portfolio-chat__launcher {
+    min-height: 72px;
+    width: 254px;
+    gap: 0.7rem;
+  }
+  .portfolio-chat__launcher-bubble {
+    min-height: 58px;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.85rem;
+  }
+  .sean-avatar--launcher {
+    width: 72px;
+    height: 72px;
+  }
+  .portfolio-chat__identity {
+    gap: 0.45rem;
+  }
+  .sean-avatar--header {
+    width: 32px;
+    height: 32px;
+  }
+  .portfolio-chat__header {
+    padding-inline: 0.9rem;
+    gap: 0.25rem;
+  }
+  .portfolio-chat__header h2 {
+    font-size: 1.1rem;
+    gap: 0.35rem;
+  }
+  .portfolio-chat__eyebrow {
+    font-size: 0.55rem;
+  }
+  .portfolio-chat__composer textarea {
+    font-size: 16px;
+  }
+  .portfolio-chat__help {
+    font-size: 0.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-chat *,
+  .portfolio-chat *::before,
+  .portfolio-chat *::after {
+    animation: none;
+    transition: none;
+  }
+  /* Override the more-specific hover rules so reduced motion keeps eyes open. */
+  .portfolio-chat .sean-avatar__float,
+  .portfolio-chat .sean-avatar__image,
+  .portfolio-chat .sean-avatar__frame,
+  .portfolio-chat .sean-avatar--speaking .sean-avatar__float,
+  .portfolio-chat .sean-avatar--speaking .sean-avatar__image {
+    animation: none;
+    transform: none;
+  }
+  .portfolio-chat__word {
+    opacity: 1;
+  }
+}

@@ -1,29 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Facebook, Mail, MapPin, SendIcon } from "lucide-react";
+import { ArrowUpRight, MapPin, SendIcon } from "lucide-react";
 import emailjs from "@emailjs/browser";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { useToast } from "@/hooks/use-toast";
 import { BlueprintFrame } from "@/components/ui/BlueprintFrame";
+import { profile } from "@/data/profile";
 
 const channels = [
   {
     id: "01",
-    label: "Facebook",
-    value: "Sean Michael Borje",
-    href: "https://www.facebook.com/seanmichael.borje.7/",
-    icon: Facebook,
-  },
-  {
-    id: "02",
-    label: "Email",
-    value: "seanmichaelborje179@gmail.com",
-    href: "mailto:seanmichaelborje179@gmail.com",
-    icon: Mail,
-  },
-  {
-    id: "03",
     label: "Location",
-    value: "Manila, Philippines",
+    value: profile.location,
     icon: MapPin,
   },
 ];

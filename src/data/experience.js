@@ -1,5 +1,25 @@
 export const experiences = [
     {
+      id: "marie-france",
+      role: "Junior Software Developer",
+      company: "Marie France Group of Companies",
+      type: "Full-time",
+      current: true,
+      period: "Aug 2026 — Present",
+      location: "Makati City, Metro Manila, Philippines",
+      projects: [
+        {
+          title: "In-house Development",
+          stack: ["Next.js", "NestJS", "PHP", "CodeIgniter 4", "Android Studio"],
+          highlights: [
+            "Develop in-house projects using Next.js and NestJS.",
+            "Work with PHP and CodeIgniter 4 for web development.",
+            "Develop mobile applications using Android Studio.",
+          ],
+        },
+      ],
+    },
+    {
       id: "white-cloak",
       role: "Software Engineer",
       company: "White Cloak Technologies, Inc.",
