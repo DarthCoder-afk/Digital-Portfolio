@@ -32,17 +32,7 @@ export function ChatLauncher({
     >
       <SeanAvatar speaking={speaking} />
       <span className="portfolio-chat__launcher-bubble" aria-hidden="true">
-        <span>
-          {loading ? (
-            "Opening…"
-          ) : (
-            <>
-              Questions
-              <br />
-              about me?
-            </>
-          )}
-        </span>
+        <span>{loading ? "Opening…" : "Questions about me?"}</span>
         <span className="portfolio-chat__launcher-mark">↗</span>
       </span>
     </button>

@@ -1,85 +1,79 @@
 import { useEffect, useRef, useState } from "react";
-import { cn } from "@/lib/utils";
-import { Github, Linkedin, Menu, X } from "lucide-react";
-import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
-import { handleSectionLinkClick } from "@/lib/scrollToSection";
+import {
+  BriefcaseBusiness,
+  CodeXml,
+  FolderKanban,
+  Github,
+  House,
+  Linkedin,
+  Send,
+  UserRound,
+} from "lucide-react";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
+import {
+  handleSectionLinkClick,
+  NAV_SCROLL_OFFSET,
+} from "@/lib/scrollToSection";
+import { MobileNavDock } from "./MobileNavDock";
 
 const navItems = [
-  { name: "Home", href: "#hero" },
-  { name: "About", href: "#about" },
-  { name: "Experience", href: "#experience" },
-  { name: "Skills", href: "#skills" },
-  { name: "Projects", href: "#projects" },
-  { name: "Contact", href: "#contact" },
+  { name: "Home", href: "#hero", icon: House },
+  { name: "About", href: "#about", icon: UserRound },
+  { name: "Experience", href: "#experience", icon: BriefcaseBusiness },
+  { name: "Skills", href: "#skills", icon: CodeXml },
+  { name: "Projects", href: "#projects", icon: FolderKanban },
+  { name: "Contact", href: "#contact", icon: Send },
 ];
 
 const socialLinks = [
   { href: "https://github.com/DarthCoder-afk", icon: Github, label: "GitHub" },
-  { href: "https://www.linkedin.com/in/seanmichaelarriolaborje", icon: Linkedin, label: "LinkedIn" },
+  {
+    href: "https://www.linkedin.com/in/seanmichaelarriolaborje",
+    icon: Linkedin,
+    label: "LinkedIn",
+  },
 ];
 
 export const NavBar = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activeHref, setActiveHref] = useState("#hero");
   const progressRef = useRef(null);
-  const linksRef = useRef([]);
 
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    const sections = navItems
+      .map(({ href }) => document.getElementById(href.slice(1)))
+      .filter(Boolean);
+
+    const updateNavigation = (self) => {
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${self.progress})`;
+      }
+      const readingLine = Math.max(
+        NAV_SCROLL_OFFSET,
+        window.innerHeight * 0.35,
+      );
+      let current = sections[0];
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top <= readingLine)
+          current = section;
+      }
+      if (current) setActiveHref(`#${current.id}`);
+    };
 
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         start: 0,
         end: "max",
-        onUpdate: (self) => {
-          if (progressRef.current) {
-            progressRef.current.style.transform = `scaleX(${self.progress})`;
-          }
-        },
+        onUpdate: updateNavigation,
+        onRefresh: updateNavigation,
       });
     });
 
     return () => ctx.revert();
   }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = isMenuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isMenuOpen]);
-
-  useEffect(() => {
-    if (!isMenuOpen) {
-      linksRef.current.forEach((link) => {
-        if (link) gsap.set(link, { clearProps: "all" });
-      });
-      return;
-    }
-
-    if (prefersReducedMotion()) return;
-
-    gsap.fromTo(
-      linksRef.current.filter(Boolean),
-      { y: 40, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.55,
-        stagger: 0.07,
-        ease: "power3.out",
-        delay: 0.1,
-      }
-    );
-  }, [isMenuOpen]);
-
-  const closeMenu = () => setIsMenuOpen(false);
-
   const onNavClick = (event, href) => {
     handleSectionLinkClick(event, href, {
-      onNavigate: () => {
-        closeMenu();
-        document.body.style.overflow = "";
-      },
+      onNavigate: () => setActiveHref(href),
     });
   };
 
@@ -90,19 +84,33 @@ export const NavBar = () => {
           <a
             href="#hero"
             onClick={(event) => onNavClick(event, "#hero")}
-            className="nav-bar__brand font-display text-sm font-medium tracking-[0.28em] transition-opacity hover:opacity-70"
+            aria-label="Sean Michael Borje — Home"
+            aria-current={activeHref === "#hero" ? "location" : undefined}
+            className="nav-bar__brand relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center transition-opacity before:absolute before:-inset-1.5 hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground active:opacity-50"
           >
-            SM
+            <img
+              src="/favicon.svg"
+              alt=""
+              width={32}
+              height={32}
+              className="block h-8 w-8"
+            />
           </a>
 
-          <div className="hidden items-center gap-8 md:flex">
-            <nav className="flex items-center gap-6">
+          <div className="flex items-center gap-6 md:gap-8">
+            <nav
+              aria-label="Primary navigation"
+              className="hidden items-center gap-6 md:flex"
+            >
               {navItems.slice(1).map((item) => (
                 <a
                   key={item.name}
                   href={item.href}
                   onClick={(event) => onNavClick(event, item.href)}
-                  className="text-label text-muted-foreground transition-colors hover:text-foreground"
+                  aria-current={
+                    activeHref === item.href ? "location" : undefined
+                  }
+                  className="text-label text-muted-foreground transition-colors hover:text-foreground aria-[current=location]:text-foreground"
                 >
                   {item.name}
                 </a>
@@ -119,7 +127,7 @@ export const NavBar = () => {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={link.label}
-                    className="text-muted-foreground transition-colors hover:text-foreground"
+                    className="flex h-10 w-10 items-center justify-center text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground md:h-8 md:w-8"
                   >
                     <SocialIcon size={16} strokeWidth={1.5} />
                   </a>
@@ -127,16 +135,6 @@ export const NavBar = () => {
               })}
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setIsMenuOpen((prev) => !prev)}
-            className="nav-bar__toggle relative z-[130] flex h-10 w-10 items-center justify-center md:hidden"
-            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={isMenuOpen}
-          >
-            {isMenuOpen ? <X size={22} strokeWidth={1.5} /> : <Menu size={22} strokeWidth={1.5} />}
-          </button>
         </div>
 
         <div className="nav-bar__progress-track h-px w-full">
@@ -144,64 +142,11 @@ export const NavBar = () => {
         </div>
       </header>
 
-      <div
-        className={cn(
-          "mobile-menu fixed inset-x-0 bottom-0 top-[4.75rem] z-[110] md:hidden",
-          isMenuOpen ? "mobile-menu--open pointer-events-auto" : "pointer-events-none"
-        )}
-        aria-hidden={!isMenuOpen}
-      >
-        <div className="mobile-menu__backdrop" aria-hidden="true" />
-
-        <div className="mobile-menu__panel">
-          <div className="container flex h-full flex-col">
-            <div className="mobile-menu__header flex items-center justify-between border-b border-[var(--nav-line)] py-5">
-              <span className="text-label text-muted-foreground">Navigation</span>
-              <span className="text-label text-muted-foreground/70">Menu</span>
-            </div>
-
-            <nav className="mobile-menu__links flex flex-1 flex-col justify-center gap-1 py-8">
-              {navItems.map((item, index) => (
-                <a
-                  key={item.name}
-                  href={item.href}
-                  ref={(el) => {
-                    linksRef.current[index] = el;
-                  }}
-                  onClick={(event) => onNavClick(event, item.href)}
-                  className="mobile-menu__link group"
-                >
-                  <span className="mobile-menu__link-index">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="menu-link mobile-menu__link-label">{item.name}</span>
-                </a>
-              ))}
-            </nav>
-
-            <div className="mobile-menu__footer border-t border-[var(--nav-line)] py-8">
-              <p className="text-label mb-5 text-muted-foreground">Connect</p>
-              <div className="flex gap-5">
-                {socialLinks.map((link) => {
-                  const SocialIcon = link.icon;
-                  return (
-                    <a
-                      key={link.label}
-                      href={link.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={link.label}
-                      className="mobile-menu__social"
-                    >
-                      <SocialIcon size={20} strokeWidth={1.5} />
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <MobileNavDock
+        items={navItems}
+        activeHref={activeHref}
+        onNavigate={onNavClick}
+      />
     </>
   );
 };

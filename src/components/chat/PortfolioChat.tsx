@@ -22,6 +22,7 @@ import {
 import { answerRevealDuration } from "../../lib/answer-animation";
 import { AnswerText } from "./AnswerText";
 import { ChatLauncher } from "./ChatLauncher";
+import { ChatHelpTips } from "./ChatHelpTips";
 import { SeanAvatar } from "./SeanAvatar";
 import "../../styles/chat.css";
 
@@ -42,6 +43,7 @@ export function PortfolioChat({
     duration: number;
   } | null>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const latestAnswerRef = useRef<HTMLLIElement>(null);
@@ -73,7 +75,7 @@ export function PortfolioChat({
   }, [presentation, reducedMotion]);
 
   useEffect(() => {
-    if (open) inputRef.current?.focus({ preventScroll: true });
+    if (open) panelRef.current?.focus({ preventScroll: true });
   }, [open]);
 
   useLayoutEffect(() => {
@@ -94,7 +96,7 @@ export function PortfolioChat({
     launcherRef.current?.focus({ preventScroll: true });
   }
 
-  function send(text: string) {
+  function send(text: string, restoreComposerFocus = false) {
     if (!text.trim()) return;
     if (text.length > MAX_INPUT_LENGTH) {
       setInputError("Keep your question to 1,000 characters or fewer.");
@@ -118,12 +120,13 @@ export function PortfolioChat({
     setInputError("");
     setNotice("");
     setScrolledUp(false);
-    inputRef.current?.focus({ preventScroll: true });
+    if (restoreComposerFocus) inputRef.current?.focus({ preventScroll: true });
+    else panelRef.current?.focus({ preventScroll: true });
   }
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    send(input);
+    send(input, true);
   }
 
   function reset() {
@@ -134,7 +137,7 @@ export function PortfolioChat({
     setInputError("");
     setNotice("New chat started.");
     setScrolledUp(false);
-    inputRef.current?.focus({ preventScroll: true });
+    panelRef.current?.focus({ preventScroll: true });
   }
 
   const suggestions = lastAnswer?.suggestions || suggestedQuestions;
@@ -161,8 +164,10 @@ export function PortfolioChat({
       <AnimatePresence>
         {open && (
           <motion.section
+            ref={panelRef}
             id="sean-faq-panel"
             role="dialog"
+            tabIndex={-1}
             aria-labelledby="sean-faq-title"
             aria-describedby="sean-faq-description"
             className="portfolio-chat__panel"
@@ -292,7 +297,7 @@ export function PortfolioChat({
                   className="portfolio-chat__show-answer"
                   onClick={() => {
                     setPresentation(null);
-                    inputRef.current?.focus({ preventScroll: true });
+                    panelRef.current?.focus({ preventScroll: true });
                   }}
                 >
                   Show full answer
@@ -336,7 +341,7 @@ export function PortfolioChat({
                       !event.nativeEvent.isComposing
                     ) {
                       event.preventDefault();
-                      send(input);
+                      send(input, true);
                     }
                   }}
                 />
@@ -359,16 +364,7 @@ export function PortfolioChat({
                   {inputError}
                 </p>
               )}
-              <div id="sean-faq-help" className="portfolio-chat__help">
-                <span>Enter to send · Shift + Enter for a new line</span>
-                <span>
-                  {input.length}/{MAX_INPUT_LENGTH}
-                </span>
-              </div>
-              <p id="sean-faq-privacy" className="portfolio-chat__privacy">
-                Answers are looked up on this device. Questions stay in this tab
-                and clear on refresh.
-              </p>
+              <ChatHelpTips characterCount={input.length} />
             </form>
             <p
               className="sr-only"

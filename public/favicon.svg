@@ -1,0 +1,16 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="32"
+  height="32"
+  viewBox="0 0 32 32"
+  shape-rendering="crispEdges"
+>
+  <title>Sean Michael Borje — SM pixel monogram</title>
+  <path fill="#292929" d="M6 0h20v2h4v4h2v20h-2v4h-4v2H6v-2H2v-4H0V6h2V2h4z" />
+  <path fill="#0a0a0a" d="M6 2h20v2h2v2h2v20h-2v2h-2v2H6v-2H4v-2H2V6h2V4h2z" />
+  <path fill="#737373" d="M4 4h6v2H6v4H4zM26 22h2v6h-6v-2h4z" />
+  <path
+    fill="#fff"
+    d="M26 4h2v2h-2zM6 10h8v2H6zM4 12h2v4H4zM6 16h6v2H6zM12 18h2v4h-2zM4 22h8v2H4zM18 10h2v14h-2zM26 10h2v14h-2zM20 12h2v2h-2zM24 12h2v2h-2zM22 14h2v4h-2z"
+  />
+</svg>

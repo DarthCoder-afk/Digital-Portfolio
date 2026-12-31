@@ -12,7 +12,7 @@ Live design direction: oversized editorial typography, blueprint/HUD accents, al
 - **Skills** — Category tabs with dual LogoLoop marquee tracks
 - **Projects** — Numbered editorial project cards with live demo links
 - **Contact** — EmailJS-powered inquiry form and social channels
-- **Navigation** — Fixed nav with scroll progress, mobile full-screen menu, ScrollSmoother-aware section links
+- **Navigation** — Fixed header with the SM pixel logo and scroll progress; a mobile icon dock with active-section tracking, accessible labels, safe-area spacing, and ScrollSmoother-aware section links
 - **Motion** — GSAP ScrollTrigger reveals, ScrollSmoother, SplitText, and reduced-motion fallbacks
 - **Responsive** — Mobile-optimized hero, skills, and navigation layouts
 - **Ask about Sean** — Floating, keyboard-accessible FAQ assistant with local answers, recruiter prompts, project links, and in-memory chat history; no AI service or API key required
@@ -91,6 +91,7 @@ The floating **Ask about Sean** panel provides prepared answers from the public 
 - Facts come from `src/data/profile.js`, `projects.js`, `skills.js`, and `experience.js`. Edit those modules to update the answers; rebuild/redeploy to update a hosted copy. New topic aliases and answer templates live in `src/lib/portfolio-faq.ts`.
 - Questions are limited to 1,000 characters. The last 20 question/answer pairs are held only in React memory and clear on refresh or **Start new chat**. No transcripts are stored, logged, or transmitted by the assistant.
 - The non-modal panel preserves normal page navigation, keyboard focus, Escape to close, IME-safe Enter/Shift+Enter, reduced motion, mobile sizing, and manual scroll-up. Section links reuse the existing GSAP-aware navigation helper.
+- On phones, the compact speech bubble sits above the character and hides while the chat is open. Opening the chat or choosing suggested questions keeps focus off the text field, so visitors can browse without triggering the mobile keyboard. The composer receives focus when the visitor chooses to type.
 - The character settles after a brief introduction and replays on hover/focus. Only the newest reply gets a short word reveal and silent talking animation. **Show full answer** or focusing a reply link skips it; close, reset, and a new question cancel it. Reduced motion shows a static smile and complete answer immediately. The full answer is available to screen readers at once, and the shared launcher/header use an SM fallback if the sprite cannot load.
 - Visitor messages render as plain text. FAQ Markdown does not render raw HTML, and links must match approved portfolio anchors, project URLs, or public contact destinations.
 

@@ -12,6 +12,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PortfolioChat } from "../src/components/chat/PortfolioChat";
+import { PortfolioAssistant } from "../src/components/chat/PortfolioAssistant";
 import { MAX_CHAT_MESSAGES } from "../src/lib/chat-contract";
 
 const navigation = vi.hoisted(() => vi.fn());
@@ -87,7 +88,7 @@ describe("portfolio FAQ chat", () => {
     );
     expect(
       launcher.querySelector(".portfolio-chat__launcher-bubble"),
-    ).toHaveTextContent("Questionsabout me?");
+    ).toHaveTextContent("Questions about me?");
     expect(screen.queryByText("Portfolio guide")).not.toBeInTheDocument();
   });
 
@@ -101,7 +102,7 @@ describe("portfolio FAQ chat", () => {
     expect(within(launcher).getByText("SM")).toBeInTheDocument();
     await user.click(launcher);
     expect(
-      screen.getByRole("textbox", { name: "Your question about Sean" }),
+      screen.getByRole("dialog", { name: "Ask about Sean" }),
     ).toHaveFocus();
     await user.click(
       screen.getByRole("button", {
@@ -125,18 +126,149 @@ describe("portfolio FAQ chat", () => {
       screen.getByRole("dialog", { name: "Ask about Sean" }),
     ).toBeVisible();
     expect(
-      screen.getByRole("textbox", { name: "Your question about Sean" }),
+      screen.getByRole("dialog", { name: "Ask about Sean" }),
     ).toHaveFocus();
     expect(
-      screen.getByText(
-        "Prepared answers from Sean’s portfolio.",
-      ),
+      screen.getByText("Prepared answers from Sean’s portfolio."),
     ).toBeVisible();
     await user.keyboard("{Escape}");
     await waitFor(() =>
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
     expect(launcher).toHaveFocus();
+  });
+
+  it("opens the lazy-loaded assistant and reopens it without focusing the text field", async () => {
+    const user = userEvent.setup();
+    render(<PortfolioAssistant />);
+    await user.click(
+      screen.getByRole("button", { name: "Questions about me?" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Ask about Sean",
+    });
+    expect(dialog).toHaveFocus();
+    expect(screen.getByRole("textbox")).not.toHaveFocus();
+    await user.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Questions about me?" }),
+    );
+    expect(
+      screen.getByRole("dialog", { name: "Ask about Sean" }),
+    ).toHaveFocus();
+    expect(screen.getByRole("textbox")).not.toHaveFocus();
+  });
+
+  it("only focuses the composer when the visitor chooses to type", async () => {
+    const user = await openChat();
+    const input = screen.getByRole("textbox", {
+      name: "Your question about Sean",
+    });
+    expect(input).not.toHaveFocus();
+    await user.type(input, "React{Enter}");
+    expect(input).toHaveFocus();
+    expect(
+      screen.getByRole("list", { name: "Conversation" }),
+    ).toHaveTextContent("React in Sean’s portfolio");
+    await user.click(screen.getByRole("button", { name: "Start new chat" }));
+    expect(input).not.toHaveFocus();
+    expect(
+      screen.getByRole("dialog", { name: "Ask about Sean" }),
+    ).toHaveFocus();
+  });
+
+  it("keeps helper notes in tooltips while preserving the input descriptions and visible character count", async () => {
+    const user = await openChat();
+    const input = screen.getByRole("textbox");
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    expect(input).toHaveAccessibleDescription(
+      "Enter to send · Shift + Enter for a new line Answers are looked up on this device. Questions stay in this tab and clear on refresh.",
+    );
+    expect(screen.getByText("0/1000")).toBeVisible();
+    await user.type(input, "React");
+    expect(screen.getByText("5/1000")).toBeVisible();
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  });
+
+  it("lets visitors hover the tip itself and dismiss it with Escape before closing chat", async () => {
+    const user = await openChat();
+    await user.hover(screen.getByRole("button", { name: "Typing tips" }));
+    const tip = screen.getByRole("tooltip");
+    expect(tip).toHaveTextContent("Shift + Enter");
+    await user.hover(tip);
+    expect(tip).toBeVisible();
+    await user.hover(screen.getByRole("heading", { name: "Ask about Sean" }));
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    await user.hover(screen.getByRole("button", { name: "Privacy" }));
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toBeVisible();
+    await user.keyboard("{Escape}");
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+  });
+
+  it("reveals tips by keyboard focus and moves between them without focusing the composer", async () => {
+    const user = await openChat();
+    const typing = screen.getByRole("button", { name: "Typing tips" });
+    const privacy = screen.getByRole("button", { name: "Privacy" });
+    act(() => typing.focus());
+    expect(typing).toHaveAccessibleDescription(
+      "Enter to send · Shift + Enter for a new line",
+    );
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Shift + Enter");
+    await user.tab();
+    expect(privacy).toHaveFocus();
+    expect(screen.getAllByRole("tooltip")).toHaveLength(1);
+    expect(screen.getByRole("tooltip")).toHaveTextContent(
+      "Questions stay in this tab",
+    );
+    await user.keyboard("{Escape}");
+    expect(privacy).toHaveFocus();
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox")).not.toHaveFocus();
+  });
+
+  it("toggles and switches tips by touch and dismisses them on outside interaction", async () => {
+    const user = await openChat();
+    const typing = screen.getByRole("button", { name: "Typing tips" });
+    const privacy = screen.getByRole("button", { name: "Privacy" });
+    async function tap(target: HTMLElement) {
+      await user.pointer([
+        { keys: "[TouchA>]", target },
+        { keys: "[/TouchA]", target },
+      ]);
+    }
+    await tap(typing);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Shift + Enter");
+    expect(screen.getByRole("textbox")).not.toHaveFocus();
+    await tap(typing);
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    await tap(typing);
+    await tap(privacy);
+    expect(screen.getAllByRole("tooltip")).toHaveLength(1);
+    expect(screen.getByRole("tooltip")).toHaveTextContent(
+      "Questions stay in this tab",
+    );
+    await tap(screen.getByRole("heading", { name: "Ask about Sean" }));
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toBeVisible();
+    await tap(privacy);
+    await user.click(
+      screen.getByRole("button", { name: "Close portfolio assistant" }),
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Questions about me?" }),
+    );
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox")).not.toHaveFocus();
   });
 
   it("answers recruiter suggestions locally and clears the conversation on reset", async () => {
@@ -155,7 +287,9 @@ describe("portfolio FAQ chat", () => {
     expect(screen.getByLabelText("Follow-up questions")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Start new chat" }));
     expect(conversation.children).toHaveLength(0);
-    expect(screen.getByRole("textbox")).toHaveFocus();
+    expect(
+      screen.getByRole("dialog", { name: "Ask about Sean" }),
+    ).toHaveFocus();
   });
 
   it("answers while offline and keeps unknown questions honest", async () => {
@@ -206,7 +340,9 @@ describe("portfolio FAQ chat", () => {
       )[0],
     );
     expect(scroller.scrollTop).toBe(1076);
-    expect(screen.getByRole("textbox")).toHaveFocus();
+    expect(
+      screen.getByRole("dialog", { name: "Ask about Sean" }),
+    ).toHaveFocus();
   });
 
   it("returns to the newest answer from older history without overshooting to the suggestions", async () => {
@@ -383,7 +519,9 @@ describe("portfolio FAQ chat", () => {
     expect(
       dialog.querySelector(".portfolio-chat__word"),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("textbox")).toHaveFocus();
+    expect(
+      screen.getByRole("dialog", { name: "Ask about Sean" }),
+    ).toHaveFocus();
   });
 
   it("finishes talking after the reveal and does not replay old answers", async () => {
